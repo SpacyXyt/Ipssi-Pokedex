@@ -311,7 +311,15 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
  * @returns {Promise<any>}
  */
 async function fetchJson(fileName) {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « fetchJson ».
+  const response = await fetch(DATA_URL + fileName);
+
+  if (!response.ok) {
+    throw new Error(`Erreur lors du chargement de ${fileName}`);
+  }
+
+  const result = await response.json();
+
+  return result;
 }
 
 /**
@@ -334,7 +342,12 @@ async function fetchJson(fileName) {
  */
 async function loadPokedex() {
   // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
-  return [];
+
+  const pokemons = await fetchJson('pokemons.json');
+
+  console.log(pokemons[0]);
+
+  return pokemons;
 }
 
 /**
