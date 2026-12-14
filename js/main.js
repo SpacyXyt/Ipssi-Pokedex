@@ -70,4 +70,6 @@ async function start() {
   showDataPreview();
 }
 
-start();
+document.addEventListener('DOMContentLoaded', () => {
+  start();
+});

@@ -326,6 +326,8 @@ function showDetail(id) {
 
   detailAbilities.textContent = pokemon.abilities.map((ability) => ability.ability).join('\n');
 
+  document.querySelector('#detail-prev').disabled = false;
+  document.querySelector('#detail-next').disabled = false;
   if (pokemon.id === 1) {
     document.querySelector('#detail-prev').disabled = true;
   }

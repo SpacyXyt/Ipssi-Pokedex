@@ -47,10 +47,14 @@ function isInTeam(id) {
  */
 function removeFromTeam(id) {
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « removeFromTeam ».
-  const index = team.indexOf(id);
+  const index = team.indexOf(Number(id));
+  const pokemon = allPokemons.find(pokemon => pokemon.id == id);
+
   if (index !== -1) {
     team.splice(index, 1);
   }
+  localStorage.setItem('team', JSON.stringify(team));
+  return { ok: true, message: `${pokemon.name} retirer de l'équipe.` };
 }
 
 /**
@@ -172,6 +176,7 @@ function renderTeam() {
 
   team.forEach(pokemonId => {
     const pokemon = allPokemons.find(pokemon => pokemon.id === pokemonId);
+    console.log(pokemon);
     document.querySelector('#team-slots').appendChild(createSlot(pokemon));
   });
 
@@ -198,13 +203,37 @@ function renderTeam() {
  */
 function setupTeam() {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « setupTeam ».
-  const addToTeamButton = document.querySelector('#team-toggle');
+  const toggleInTeamButton = document.querySelector('#team-toggle');
 
-  addToTeamButton.addEventListener('click', (event) => {
-    addToTeam(currentPokemon.id);
-    updateTeamButton(currentPokemon);
+  toggleInTeamButton.addEventListener('click', (event) => {
+    let result;
+
+    if (team.includes(currentPokemon.id)) {
+      result = removeFromTeam(currentPokemon.id);
+    } else {
+      result = addToTeam(currentPokemon.id);
+    }
+    
+    if (!result.ok) {
+      showDetailMessage(result.message);
+      return;
+    }
     renderTeam();
+    updateTeamButton(currentPokemon);
+    showDetailMessage(result.message);
   });
+
+  document.body.addEventListener('click', (e) => {
+    const target = e.target.closest('.slot-remove');
+
+    if (target) {
+      const id = target.dataset.id;
+
+      removeFromTeam(id);
+      renderTeam();
+    }
+  });
+
   // TODO ★★★ Les boutons × de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
 
   // Fourni : mardi, PHP traitera ce formulaire. Pour l'instant, on bloque l'envoi.
@@ -250,8 +279,8 @@ function createSlot(pokemon) {
 
   const type = document.createElement('span');
   type.className = 'slot-type type-pill';
-  type.textContent = pokemon.types[0].label;
-  type.dataset.type = pokemon.types[0].key;
+  type.textContent = pokemon.types[0].type;
+  type.dataset.type = pokemon.types[0].type;
 
   const text = document.createElement('span');
   text.className = 'slot-text';
