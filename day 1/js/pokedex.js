@@ -58,10 +58,10 @@ const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
 function createCard(pokemon) {
   const li = document.createElement('li');
 
-  li.innerHTML = `<li>
+  li.innerHTML = `
       <button type="button" class="card" data-id="${pokemon.id}">
-        <span class="card-number">${pokemon.id}</span>
-        <img class="card-image" src="${pokemon.sprites.front_default}" alt="" width="72" height="72">
+        <span class="card-number">${pokemon.number}</span>
+        <img class="card-image" src="${pokemon.image}" alt="" width="72" height="72">
         <span class="card-name">${pokemon.name}</span>
       </button>`;
   
@@ -131,7 +131,7 @@ function getVisiblePokemons() {
   let visiblePokemons = allPokemons;
 
   visiblePokemons = visiblePokemons.filter((pokemon) =>
-    normalize(pokemon.name).includes(normalize(criteria.query))
+    normalize(pokemon.name).includes(normalize(criteria.query)) || pokemon.number.includes(criteria.query.trim().replace(/^#/, ''))
   );
 
   visiblePokemons.sort((a, b) => {
@@ -223,8 +223,8 @@ function setupList() {
 function createTypePill(type) {
   const pill = document.createElement('li');
   pill.className = 'type-pill';
-  pill.dataset.type = type.slot;
-  pill.textContent = type.type;
+  pill.dataset.type = type.key;
+  pill.textContent = type.label;
   return pill;
 }
 
@@ -242,15 +242,15 @@ function createTypePill(type) {
 function createStatRow(stat) {
   const label = document.createElement('span');
   label.className = 'stat-label';
-  label.textContent = stat.stat;
+  label.textContent = stat.label;
 
   const value = document.createElement('span');
   value.className = 'stat-value';
-  value.textContent = String(stat.base_stat).padStart(3, '0');
+  value.textContent = String(stat.value).padStart(3, '0');
 
   const fill = document.createElement('span');
   fill.className = 'stat-fill';
-  fill.style.width = `${Math.round((stat.base_stat / 255) * 100)}%`;
+  fill.style.width = `${Math.round((stat.value / 255) * 100)}%`;
   const bar = document.createElement('span');
   bar.className = 'stat-bar';
   bar.append(fill);
@@ -304,13 +304,14 @@ function showDetail(id) {
   const detailTypes = document.querySelector('#detail-types');
   const detailStats = document.querySelector('#detail-stats');
   
+  document.querySelector('#view-detail').dataset.type = pokemon.types[0]?.key ?? '';
   detailName.textContent = pokemon.name;
   detailNumber.textContent = `#${String(pokemon.id).padStart(3, '0')}`;
   detailDescription.textContent = pokemon.description;
-  detailImage.src = pokemon.sprites.front_default;
+  detailImage.src = pokemon.image;
   detailImage.alt = pokemon.name;
-  detailWeight.textContent = `${pokemon.weight / 10} kg`;
-  detailHeight.textContent = `${pokemon.height / 10} m`;
+  detailWeight.textContent = pokemon.weight;
+  detailHeight.textContent = pokemon.height;
 
   detailTypes.innerHTML = '';
   pokemon.types.forEach((type) => {
@@ -324,7 +325,7 @@ function showDetail(id) {
     detailStats.append(row);
   });
 
-  detailAbilities.textContent = pokemon.abilities.map((ability) => ability.ability).join('\n');
+  detailAbilities.textContent = pokemon.abilities.join('\n');
 
   document.querySelector('#detail-prev').disabled = false;
   document.querySelector('#detail-next').disabled = false;

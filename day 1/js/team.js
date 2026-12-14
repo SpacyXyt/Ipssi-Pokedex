@@ -54,7 +54,7 @@ function removeFromTeam(id) {
     team.splice(index, 1);
   }
   localStorage.setItem('team', JSON.stringify(team));
-  return { ok: true, message: `${pokemon.name} retirer de l'équipe.` };
+  return { ok: true, message: `${pokemon?.name ?? 'Pok?mon'} retir? de l'équipe.` };
 }
 
 /**
@@ -264,7 +264,7 @@ function setupTeam() {
 function createSlot(pokemon) {
   const image = document.createElement('img');
   image.className = 'slot-image';
-  image.src = pokemon.sprites.front_default;
+  image.src = pokemon.image;
   image.alt = '';
   image.width = 40;
   image.height = 40;
