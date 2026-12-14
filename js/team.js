@@ -14,7 +14,7 @@ const TEAM_MAX = 6;
  * C'est la seule vérité sur l'équipe : le compteur, les cartes, le bouton de la fiche et l'écran
  * « Mon équipe » s'en déduisent tous, avec renderTeam().
  */
-let team = [];
+let team = JSON.parse(localStorage.getItem('team')) || [];
 
 /**
  * ★ isInTeam : ce Pokémon est-il dans l'équipe ?
@@ -29,7 +29,7 @@ let team = [];
  */
 function isInTeam(id) {
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « isInTeam ».
-  return false;
+  return team.includes(id);
 }
 
 /**
@@ -47,6 +47,10 @@ function isInTeam(id) {
  */
 function removeFromTeam(id) {
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « removeFromTeam ».
+  const index = team.indexOf(id);
+  if (index !== -1) {
+    team.splice(index, 1);
+  }
 }
 
 /**
@@ -67,6 +71,19 @@ function removeFromTeam(id) {
  */
 function addToTeam(id) {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « addToTeam ».
+  if (isInTeam(id)) {
+    const pokemon = allPokemons.find(p => p.id === id);
+    return { ok: false, message: `${pokemon.name} est déjà dans votre équipe.` };
+  }
+
+  if (team.length >= TEAM_MAX) {
+    return { ok: false, message: `Équipe complète (${TEAM_MAX}/${TEAM_MAX}) : retirez un Pokémon depuis Mon équipe.` };
+  }
+
+  team.push(id);
+  localStorage.setItem('team', JSON.stringify(team));
+  const pokemon = allPokemons.find(p => p.id === id);
+  return { ok: true, message: `${pokemon.name} rejoint votre équipe !` };
 }
 
 /**
@@ -98,6 +115,21 @@ function showDetailMessage(text) {
  */
 function updateTeamButton(pokemon) {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « updateTeamButton ».
+  const button = document.querySelector('#team-toggle');
+  button.classList.remove('button-outline');
+  button.disabled = false;
+  showDetailMessage('');
+
+  if (isInTeam(pokemon.id)) {
+    button.textContent = 'Dans l\'équipe · Retirer';
+    button.classList.add('button-outline');
+  } else if (team.length >= TEAM_MAX) {
+    button.textContent = 'Ajouter à l\'équipe';
+    button.disabled = true;
+    showDetailMessage(`Équipe complète (${TEAM_MAX}/${TEAM_MAX}) : retirez un Pokémon depuis Mon équipe.`);
+  } else {
+    button.textContent = 'Ajouter à l\'équipe';
+  }
 }
 
 /**
@@ -118,7 +150,36 @@ function updateTeamButton(pokemon) {
  */
 function renderTeam() {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « renderTeam ».
+  const teamCount = document.querySelector('#team-count');
+  const teamCountBadge = document.querySelector('#team-count-badge');
+
+  teamCount.textContent = team.length;
+  teamCountBadge.textContent = team.length;
+
+  document.querySelectorAll('.card').forEach(card => {
+    const id = parseInt(card.dataset.id);
+    if (isInTeam(id)) {
+      card.classList.add('card-in-team');
+    } else {
+      card.classList.remove('card-in-team');
+    }
+  });
+
+  document.querySelector('#team-form').disabled = team.length === 0;
+
   // TODO ★★★ Les emplacements de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
+  document.querySelector('#team-slots').innerHTML = "";
+
+  team.forEach(pokemonId => {
+    const pokemon = allPokemons.find(pokemon => pokemon.id === pokemonId);
+    document.querySelector('#team-slots').appendChild(createSlot(pokemon));
+  });
+
+  if (team.length === 6) return;
+  
+  for (let i=0;i<6-team.length;i++) {
+    document.querySelector('#team-slots').appendChild(createEmptySlot());
+  }
 }
 
 /**
@@ -137,6 +198,13 @@ function renderTeam() {
  */
 function setupTeam() {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « setupTeam ».
+  const addToTeamButton = document.querySelector('#team-toggle');
+
+  addToTeamButton.addEventListener('click', (event) => {
+    addToTeam(currentPokemon.id);
+    updateTeamButton(currentPokemon);
+    renderTeam();
+  });
   // TODO ★★★ Les boutons × de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
 
   // Fourni : mardi, PHP traitera ce formulaire. Pour l'instant, on bloque l'envoi.
@@ -167,14 +235,14 @@ function setupTeam() {
 function createSlot(pokemon) {
   const image = document.createElement('img');
   image.className = 'slot-image';
-  image.src = pokemon.image;
+  image.src = pokemon.sprites.front_default;
   image.alt = '';
   image.width = 40;
   image.height = 40;
 
   const number = document.createElement('span');
   number.className = 'slot-number';
-  number.textContent = `#${pokemon.number}`;
+  number.textContent = `#${pokemon.id}`;
 
   const name = document.createElement('span');
   name.className = 'slot-name';
