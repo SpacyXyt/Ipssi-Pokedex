@@ -9,6 +9,14 @@ services:
       - db-data:/var/lib/mysql
       - ./database:/docker-entrypoint-initdb.d:ro
 
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: pokedex
+
   phpmyadmin:
     image: phpmyadmin:5
     ports:
