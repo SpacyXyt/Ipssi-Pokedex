@@ -13,7 +13,7 @@ Le design est fourni : tu n'écris que le JavaScript. Tout se passe dans le doss
 1. En haut de cette page, clique sur **Use this template**, puis **Create a new repository** : crée ton propre dépôt `pokedex` sur ton compte GitHub.
 2. Clone **ton** dépôt :
    ```bash
-   git clone https://github.com/<ton-compte>/pokedex.git
+   git clone https://github.com/SpacyXyt/Ipssi-Pokedex.git pokedex
    cd pokedex
    code .
    ```
